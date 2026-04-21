@@ -117,8 +117,8 @@ export async function runAnalysisPipeline(
       },
     });
 
-    // Cache report for 1 hour
-    await cacheSet(`report:${report.id}`, mapReportToDto(report, healthResult, commitResult, devResult), 3600);
+    // Cache report for 1 hour (include rawData so it matches reports.service cache shape)
+    await cacheSet(`report:${report.id}`, { ...mapReportToDto(report, healthResult, commitResult, devResult), rawData: toPrismaJson(rawData) }, 3600);
 
     // Mark job completed
     await prisma.analysisJob.update({

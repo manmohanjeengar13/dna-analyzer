@@ -1,5 +1,6 @@
-import api from './axios';
 import { clearSessionToken } from './session';
+import { useReportsStore } from '@/store/useReportsStore';
+import { useAnalysisStore } from '@/store/useAnalysisStore';
 
 function isBrowser(): boolean {
   return typeof window !== 'undefined';
@@ -24,11 +25,16 @@ export function signInWithGithub(callbackURL?: string): void {
 
 export async function signOut(): Promise<void> {
   try {
-    await api.post('/auth/logout');
+    // POST to the Next.js route handler which clears the httpOnly cookie
+    // and proxies the session invalidation to the Express backend.
+    await fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' });
   } catch {
-    // Clear the local session even if the backend session is already gone.
+    // Clear the local token cache even if the request failed.
   } finally {
     clearSessionToken();
+    // Clear persisted store state so the next user doesn't see stale data
+    useReportsStore.getState().reset();
+    useAnalysisStore.getState().reset();
     if (isBrowser()) {
       window.location.assign('/login');
     }

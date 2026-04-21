@@ -8,7 +8,7 @@ import { analyzeBodySchema } from '../validations/analyze.validation';
 const router: ExpressRouter = Router();
 
 const analyzeRateLimit = createRateLimit(
-  (req) => `analyze:${req.user?.id}`,
+  (req) => `analyze:${req.user?.id ?? req.ip ?? 'anon'}`,
   5,
   3600, // 5 requests per hour
 );

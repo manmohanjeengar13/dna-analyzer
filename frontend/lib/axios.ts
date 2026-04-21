@@ -7,9 +7,9 @@ const api = axios.create({
   timeout: 30000,
 });
 
-/** Attach Bearer token from the session cookie on every request. */
-api.interceptors.request.use((config) => {
-  const token = getSessionToken();
+/** Attach Bearer token from the server relay on every request. */
+api.interceptors.request.use(async (config) => {
+  const token = await getSessionToken();
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }

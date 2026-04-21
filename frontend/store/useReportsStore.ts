@@ -21,6 +21,7 @@ interface ReportsActions {
   appendReports: (reports: Report[]) => void;
   removeReport: (id: string) => void;
   setLoading: (loading: boolean) => void;
+  reset: () => void;
 }
 
 export const useReportsStore = create<ReportsState & ReportsActions>()(
@@ -42,6 +43,9 @@ export const useReportsStore = create<ReportsState & ReportsActions>()(
         set((state) => ({ reports: state.reports.filter((r) => r.id !== id) })),
 
       setLoading: (isLoading) => set({ isLoading }),
+
+      reset: () =>
+        set({ reports: [], currentReport: null, pagination: { page: 1, total: 0, hasMore: false }, isLoading: false }),
     }),
     {
       name: 'dna-reports',
